@@ -10,12 +10,19 @@
 
   // middlewares
   app.use(express.json());
-  app.use(
-    cors({
-      origin: true,
-      credentials: true,
-    })
-  );
+app.use(
+  cors({
+    origin: true,
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+  })
+);
+
+// ✅ preflight for all routes (FIXED)
+app.options(/.*/, cors());
+
+
 
   // test route
   app.get('/', (req, res) => {
