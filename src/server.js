@@ -12,7 +12,7 @@
   app.use(express.json());
   app.use(
     cors({
-      origin: CLIENT_ORIGIN,
+      origin: true,
       credentials: true,
     })
   );
