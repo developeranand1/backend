@@ -96,7 +96,7 @@ async function connectDB() {
   if (isConnected) return;
 
   try {
-    await mongoose.connect(MONGO_URI);
+    await mongoose.connect("mongodb+srv://skinternationallaw:AXCFFXuph6rSisNP@cluster0.9oxkzrs.mongodb.net/");
     isConnected = true;
     console.log("MongoDB connected");
   } catch (error) {
