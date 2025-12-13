@@ -1,50 +1,115 @@
-  const express = require('express');
-  const mongoose = require('mongoose');
-  const cors = require('cors');
-  const { PORT, MONGO_URI, CLIENT_ORIGIN } = require('./config');
+//   const express = require('express');
+//   const mongoose = require('mongoose');
+//   const cors = require('cors');
+//   const { PORT, MONGO_URI, CLIENT_ORIGIN } = require('./config');
 
-  const authRoutes = require('./routes/authRoutes');
-  const taskRoutes = require('./routes/taskRoutes');
+//   const authRoutes = require('./routes/authRoutes');
+//   const taskRoutes = require('./routes/taskRoutes');
 
-  const app = express();
+//   const app = express();
 
-  // middlewares
-  app.use(express.json());
-  app.use(
-    cors({
-      origin: true,
-      credentials: true,
-    })
-  );
+//   // middlewares
+//   app.use(express.json());
+//   app.use(
+//     cors({
+//       origin: true,
+//       credentials: true,
+//     })
+//   );
 
-  // test route
-  app.get('/', (req, res) => {
-    res.json({ message: 'API is running' });
+//   // test route
+//   app.get('/', (req, res) => {
+//     res.json({ message: 'API is running' });
+//   });
+
+//   // routes
+//   app.use('/api/auth', authRoutes);
+//   app.use('/api/tasks', taskRoutes);
+
+//   // global error handler (very basic)
+//   app.use((err, req, res, next) => {
+//     console.error(err.stack);
+//     res
+//       .status(err.statusCode || 500)
+//       .json({ message: err.message || 'Internal Server Error' });
+//   });
+
+//   // connect db + start server
+//   mongoose
+//     .connect(MONGO_URI)
+//     .then(() => {
+//       console.log('MongoDB connected');
+//       // app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+//       if (process.env.VERCEL !== "1") {
+//   app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+
+//   }
+//     })
+//     .catch((err) => {
+//       console.error('MongoDB connection error:', err);
+//     });
+// module.exports = app;
+
+
+const express = require("express");
+const mongoose = require("mongoose");
+const cors = require("cors");
+const { PORT, MONGO_URI } = require("./config");
+
+const authRoutes = require("./routes/authRoutes");
+const taskRoutes = require("./routes/taskRoutes");
+
+const app = express();
+
+/* -------------------- CORS -------------------- */
+app.use(
+  cors({
+    origin: true,        // allow all origins
+    credentials: true,
+  })
+);
+
+/* -------------------- BODY PARSER -------------------- */
+app.use(express.json());
+
+/* -------------------- TEST ROUTE -------------------- */
+app.get("/", (req, res) => {
+  res.status(200).json({ message: "API is running" });
+});
+
+/* -------------------- ROUTES -------------------- */
+app.use("/api/auth", authRoutes);
+app.use("/api/tasks", taskRoutes);
+
+/* -------------------- ERROR HANDLER -------------------- */
+app.use((err, req, res, next) => {
+  console.error(err);
+  res.status(err.statusCode || 500).json({
+    message: err.message || "Internal Server Error",
   });
+});
 
-  // routes
-  app.use('/api/auth', authRoutes);
-  app.use('/api/tasks', taskRoutes);
+/* -------------------- MONGODB CONNECTION -------------------- */
+let isConnected = false;
 
-  // global error handler (very basic)
-  app.use((err, req, res, next) => {
-    console.error(err.stack);
-    res
-      .status(err.statusCode || 500)
-      .json({ message: err.message || 'Internal Server Error' });
-  });
+async function connectDB() {
+  if (isConnected) return;
 
-  // connect db + start server
-  mongoose
-    .connect(MONGO_URI)
-    .then(() => {
-      console.log('MongoDB connected');
-      // app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
-      if (process.env.VERCEL !== "1") {
-    app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+  try {
+    await mongoose.connect(MONGO_URI);
+    isConnected = true;
+    console.log("MongoDB connected");
+  } catch (error) {
+    console.error("MongoDB connection failed:", error);
   }
-    })
-    .catch((err) => {
-      console.error('MongoDB connection error:', err);
-    });
+}
+connectDB();
+
+/* -------------------- START SERVER (LOCAL ONLY) -------------------- */
+if (process.env.VERCEL !== "1") {
+  app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+  });
+}
+
 module.exports = app;
